@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Futura Dental — Ежедневный отчёт</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #f5f0e8;
+    --dark: #1a1a18;
+    --gold: #b8935a;
+    --gold-light: #d4aa72;
+    --line: #d6cfc3;
+    --text-muted: #8a8070;
+    --white: #ffffff;
+    --success: #4a7c59;
+    --error: #c0392b;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    color: var(--dark);
+    min-height: 100vh;
+    padding: 40px 20px 80px;
+  }
+
+  /* Noise texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 48px;
+    animation: fadeDown 0.6s ease both;
+  }
+
+  .logo-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+
+  .title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 38px;
+    font-weight: 400;
+    color: var(--dark);
+    line-height: 1.1;
+  }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 16px auto;
+    max-width: 280px;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--gold);
+    opacity: 0.4;
+  }
+  .divider-diamond {
+    width: 5px;
+    height: 5px;
+    background: var(--gold);
+    transform: rotate(45deg);
+  }
+
+  .subtitle {
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  /* Section card */
+  .section {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    margin-bottom: 16px;
+    overflow: hidden;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .section:nth-child(1) { animation-delay: 0.1s; }
+  .section:nth-child(2) { animation-delay: 0.15s; }
+  .section:nth-child(3) { animation-delay: 0.2s; }
+  .section:nth-child(4) { animation-delay: 0.25s; }
+  .section:nth-child(5) { animation-delay: 0.3s; }
+  .section:nth-child(6) { animation-delay: 0.35s; }
+
+  .section-label {
+    padding: 12px 24px;
+    background: var(--dark);
+    color: var(--cream);
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(245,240,232,0.15);
+  }
+
+  .section-body {
+    padding: 20px 24px;
+  }
+
+  /* Fields */
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .field-row.single { grid-template-columns: 1fr; }
+  .field-row.triple { grid-template-columns: 1fr 1fr 1fr; }
+  .field-row:last-child { margin-bottom: 0; }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  label {
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  input[type="text"],
+  input[type="date"],
+  input[type="number"],
+  select,
+  textarea {
+    background: var(--cream);
+    border: 1px solid var(--line);
+    border-radius: 1px;
+    padding: 10px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--dark);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    appearance: none;
+    width: 100%;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(184,147,90,0.1);
+  }
+
+  input[type="number"] {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 80px;
+    line-height: 1.6;
+  }
+
+  /* Currency hint */
+  .input-wrap {
+    position: relative;
+  }
+  .input-wrap input {
+    padding-right: 40px;
+  }
+  .currency {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 12px;
+    color: var(--text-muted);
+    pointer-events: none;
+    font-weight: 500;
+  }
+
+  /* Incassation rows */
+  .incasso-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px dashed var(--line);
+  }
+  .incasso-row:last-of-type { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+
+  /* Submit button */
+  .submit-wrap {
+    margin-top: 32px;
+    animation: fadeUp 0.5s 0.45s ease both;
+  }
+
+  button[type="submit"] {
+    width: 100%;
+    padding: 18px 32px;
+    background: var(--dark);
+    color: var(--cream);
+    border: none;
+    border-radius: 2px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  button[type="submit"]:hover { background: #2d2d28; }
+  button[type="submit"]:active { transform: scale(0.99); }
+
+  button[type="submit"]::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--gold);
+  }
+
+  button[type="submit"]:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--dark);
+    color: var(--cream);
+    padding: 14px 28px;
+    border-radius: 2px;
+    font-size: 13px;
+    letter-spacing: 0.05em;
+    border-left: 3px solid var(--gold);
+    z-index: 100;
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.error { border-color: var(--error); }
+
+  /* Date badge */
+  .date-badge {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--white);
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 1px;
+    margin-left: 10px;
+    font-weight: 500;
+  }
+
+  /* Animations */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Mobile */
+  @media (max-width: 480px) {
+    .field-row { grid-template-columns: 1fr; }
+    .field-row.triple { grid-template-columns: 1fr; }
+    .incasso-row { grid-template-columns: 1fr; }
+    .title { font-size: 28px; }
+    body { padding: 24px 16px 60px; }
+    .section-body { padding: 16px; }
+  }
+
+  /* Config warning */
+  .config-note {
+    background: #fff8e8;
+    border: 1px solid #f0d080;
+    border-radius: 2px;
+    padding: 14px 18px;
+    font-size: 12px;
+    color: #7a6020;
+    margin-bottom: 20px;
+    line-height: 1.6;
+    display: none;
+  }
+  .config-note.visible { display: block; }
+  .config-note strong { font-weight: 500; }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="header">
+    <div class="logo-text">Futura Dental</div>
+    <h1 class="title">Ежедневный отчёт</h1>
+    <div class="divider"><div class="divider-diamond"></div></div>
+    <div class="subtitle">Конец смены</div>
+  </div>
+
+  <!-- Config note (показывается пока не настроен Google Sheets) -->
+  <div class="config-note" id="configNote">
+    ⚙️ <strong>Настройка:</strong> Вставьте URL вашего Google Apps Script в переменную <code>SCRIPT_URL</code> в коде страницы. <a href="#" onclick="document.getElementById('configNote').style.display='none';return false;">Скрыть</a>
+  </div>
+
+  <form id="reportForm" autocomplete="off">
+
+    <!-- 1. Общее -->
+    <div class="section">
+      <div class="section-label">Общее</div>
+      <div class="section-body">
+        <div class="field-row">
+          <div class="field">
+            <label>Дата</label>
+            <input type="date" name="date" id="date" required>
+          </div>
+          <div class="field">
+            <label>Администратор</label>
+            <select name="admin" required>
+              <option value="">— выберите —</option>
+              <option>Лилия</option>
+              <option>Фатиле</option>
+              <option>Другой</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Касса -->
+    <div class="section">
+      <div class="section-label">Касса</div>
+      <div class="section-body">
+        <div class="field-row">
+          <div class="field">
+            <label>Деньги на начало смены</label>
+            <div class="input-wrap">
+              <input type="number" name="cash_start" placeholder="0" min="0" step="0.01" required>
+              <span class="currency">₽</span>
+            </div>
+          </div>
+          <div class="field">
+            <label>Деньги на конец смены</label>
+            <div class="input-wrap">
+              <input type="number" name="cash_end" placeholder="0" min="0" step="0.01" required>
+              <span class="currency">₽</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Поступления -->
+    <div class="section">
+      <div class="section-label">Поступления за день</div>
+      <div class="section-body">
+        <div class="field-row triple">
+          <div class="field">
+            <label>Всего</label>
+            <div class="input-wrap">
+              <input type="number" name="income_total" id="income_total" placeholder="0" min="0" step="0.01" required>
+              <span class="currency">₽</span>
+            </div>
+          </div>
+          <div class="field">
+            <label>Терминал</label>
+            <div class="input-wrap">
+              <input type="number" name="income_terminal" id="income_terminal" placeholder="0" min="0" step="0.01" oninput="calcTotal()">
+              <span class="currency">₽</span>
+            </div>
+          </div>
+          <div class="field">
+            <label>Наличные</label>
+            <div class="input-wrap">
+              <input type="number" name="income_cash" id="income_cash" placeholder="0" min="0" step="0.01" oninput="calcTotal()">
+              <span class="currency">₽</span>
+            </div>
+          </div>
+        </div>
+        <div class="field-row single">
+          <div class="field">
+            <label>QR-код</label>
+            <div class="input-wrap">
+              <input type="number" name="income_qr" id="income_qr" placeholder="0" min="0" step="0.01" oninput="calcTotal()">
+              <span class="currency">₽</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Инкассация -->
+    <div class="section">
+      <div class="section-label">Инкассация</div>
+      <div class="section-body">
+        <div class="incasso-row">
+          <div class="field">
+            <label>Сумма 1</label>
+            <div class="input-wrap">
+              <input type="number" name="incasso_sum_1" placeholder="0" min="0" step="0.01">
+              <span class="currency">₽</span>
+            </div>
+          </div>
+          <div class="field">
+            <label>Кому 1</label>
+            <input type="text" name="incasso_who_1" placeholder="Имя">
+          </div>
+        </div>
+        <div class="incasso-row">
+          <div class="field">
+            <label>Сумма 2</label>
+            <div class="input-wrap">
+              <input type="number" name="incasso_sum_2" placeholder="0" min="0" step="0.01">
+              <span class="currency">₽</span>
+            </div>
+          </div>
+          <div class="field">
+            <label>Кому 2</label>
+            <input type="text" name="incasso_who_2" placeholder="Имя">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. Пациенты -->
+    <div class="section">
+      <div class="section-label">Пациенты</div>
+      <div class="section-body">
+        <div class="field-row">
+          <div class="field">
+            <label>Первичных за день</label>
+            <input type="number" name="patients_primary_day" placeholder="0" min="0">
+          </div>
+          <div class="field">
+            <label>Первичных за месяц</label>
+            <input type="number" name="patients_primary_month" placeholder="0" min="0">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. Прочее -->
+    <div class="section">
+      <div class="section-label">Прочее</div>
+      <div class="section-body">
+        <div class="field-row single" style="margin-bottom:16px">
+          <div class="field">
+            <label>П счёт</label>
+            <input type="text" name="p_schet" placeholder="Комментарий или сумма">
+          </div>
+        </div>
+        <div class="field-row single" style="margin-bottom:16px">
+          <div class="field">
+            <label>Средства гигиены</label>
+            <input type="text" name="hygiene" placeholder="Комментарий или сумма">
+          </div>
+        </div>
+        <div class="field-row single">
+          <div class="field">
+            <label>Просьбы, жалобы, пожелания</label>
+            <textarea name="notes" placeholder="Введите текст если есть..."></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="submit-wrap">
+      <button type="submit" id="submitBtn">Отправить отчёт</button>
+    </div>
+
+  </form>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // =====================================================
+  // НАСТРОЙКА: вставьте сюда URL вашего Google Apps Script
+  // =====================================================
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwMG7SO2dNIkHqqlnqr8myr3SHnBGi5JjV8fQae9TBXN0JOkx8c6IycQsUqGZ3yChHa_w/exec';
+  // =====================================================
+
+  // Устанавливаем сегодняшнюю дату по умолчанию
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('date').value = today;
+
+  // Авторасчёт суммы поступлений
+  function calcTotal() {
+    const terminal = parseFloat(document.getElementById('income_terminal').value) || 0;
+    const cash = parseFloat(document.getElementById('income_cash').value) || 0;
+    const qr = parseFloat(document.getElementById('income_qr').value) || 0;
+    const total = terminal + cash + qr;
+    if (total > 0) {
+      document.getElementById('income_total').value = total.toFixed(2);
+    }
+  }
+
+  // Toast
+  function showToast(msg, type = 'success') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast' + (type === 'error' ? ' error' : '');
+    setTimeout(() => t.classList.add('show'), 10);
+    setTimeout(() => t.classList.remove('show'), 4000);
+  }
+
+  // Отправка формы
+  document.getElementById('reportForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Отправка...';
+
+    const data = {};
+    new FormData(this).forEach((v, k) => data[k] = v);
+    data.timestamp = new Date().toISOString();
+
+    try {
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+
+      showToast('✓ Отчёт отправлен успешно');
+      setTimeout(() => {
+        this.reset();
+        document.getElementById('date').value = today;
+      }, 1500);
+
+    } catch (err) {
+      showToast('Ошибка отправки. Проверьте интернет.', 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Отправить отчёт';
+    }
+  });
+</script>
+
+</body>
+</html>
